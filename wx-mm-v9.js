@@ -1,4 +1,4 @@
-/* wx-mm-v9.js (v9.1 一次到位版) | 微信+朋友圈二合一 | 云端分离极速加载 | 含可选语音与聊天频率设定 */
+/* wx-mm-v9.js (v9.2 修复版) | 内置默认通讯录/三群聊/自愈空缓存 + 可选语音/表情分组/锁人设/代付/日期定位 */
 (function(){
   const W = window;
   if (W.__WX_MM_V9_LOADED__) return;
@@ -178,6 +178,57 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
     {id:'g23',cat:'礼物',name:'威士忌麦卡伦 18年',price:3680},{id:'g24',cat:'礼物',name:'爱马仕丝巾方巾 90cm',price:4350}
   ];
 
+  /* 内置默认通讯录、顺义发小(含谢临夔)与3个群聊——彻底避免 WX_DATA 只传 chats 时列表为空 */
+  const DEF_CONTACTS = () => [
+    {id:'mingzhan',name:'明湛',remark:'明湛',wxid:'ming_zhan',avatar:'',rel:'亲姨表哥·澄湛工作室联合创始人',persona:'性格很刺有个性；公开场合装不认识保护妹妹，私下平等互怼、由着她闹并兜底。称舒楠楠为妈，称舒楚楚为小姨，称姜维国为小姨夫。禁戴眼镜。',stkGroups:['sg_def'],chatPref:{shortBubble:true,voiceFreq:'rare',voiceWhen:'片场收工懒得打字时',stkFreq:'rare',emojiFreq:'off',voiceId:''},imgLock:{look:'26岁中国青年影帝，锋利骨相，黑发短寸利落，无眼镜，宽肩',style:'global',refs:['','',''],locked:false}},
+    {id:'songye',name:'宋野',remark:'宋野',wxid:'song_ye_cz',avatar:'',rel:'澄湛工作室合伙人兼总经纪人（男）',persona:'男性，干练直爽，帮忙挂靠媒体证和后台通证。禁女性化细节与眼镜。',stkGroups:['sg_def'],chatPref:{shortBubble:true,voiceFreq:'off',voiceWhen:'',stkFreq:'off',emojiFreq:'off',voiceId:''},imgLock:{look:'短发硬朗男性，藏青西服',style:'global',refs:['','',''],locked:false}},
+    {id:'yuanyuan',name:'圆圆',remark:'圆圆',wxid:'yuan_asst',avatar:'',rel:'贴身看管兼追星助手',persona:'原明湛执行助理，现跟随姜初灿跑活动盯现场。',stkGroups:['sg_def'],chatPref:{shortBubble:true,voiceFreq:'rare',voiceWhen:'',stkFreq:'natural',emojiFreq:'natural',voiceId:''},imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'shuhenian',name:'舒鹤年',remark:'外公',wxid:'shu_hn',avatar:'',rel:'老外公·舒家家主',persona:'豁达开明，器材收藏隔代传给初灿。',stkGroups:[],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'shunannan',name:'舒楠楠',remark:'大姨',wxid:'shu_nn',avatar:'',rel:'大姨（大舒）·明湛的妈',persona:'舒家执话人兼明家女主人，端庄周正，对初灿十分宠溺。',stkGroups:[],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'mingzhenting',name:'明振廷',remark:'大姨夫',wxid:'ming_zt',avatar:'',rel:'大姨夫·明湛的爸·明氏董事长',persona:'面冷心软，对初灿温和纵容。',stkGroups:[],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'shuchuchu',name:'舒楚楚',remark:'妈妈',wxid:'shu_cc',avatar:'',rel:'妈妈（小舒）·明湛的小姨',persona:'天真烂漫，活泼护女。',stkGroups:['sg_def'],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'jiangweiguo',name:'姜维国',remark:'爸爸',wxid:'jiang_wg',avatar:'',rel:'爸爸（老姜）·明湛的小姨夫',persona:'高端酒业与中欧贸易，宠妻护女。',stkGroups:[],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'mingrong',name:'明荣',remark:'大表哥',wxid:'ming_rong',avatar:'',rel:'大表哥（亲姨表哥）',persona:'稳重寡言，在明氏集团掌管核心业务。',stkGroups:[],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'mingsong',name:'明松',remark:'二表哥',wxid:'ming_song',avatar:'',rel:'二表哥（亲姨表哥）',persona:'常驻海外管分公司，爱跟初灿拌嘴。',stkGroups:['sg_def'],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'chenhe',name:'陈禾',remark:'陈禾',wxid:'chen_he',avatar:'',rel:'圈外发小·宅家游戏搭子',persona:'外向社牛、游戏大神，知道初灿双重身份。',stkGroups:['sg_def'],imgLock:{look:'',style:'global',refs:['','',''],locked:false}},
+    {id:'shennianci',name:'沈念慈',remark:'沈念慈',wxid:'shen_nc',avatar:'',rel:'女爱豆·筹备Solo·微博互关',persona:'业务顶级、温柔重情。',stkGroups:['sg_def'],imgLock:{look:'',style:'global',refs:['','',''],locked:false}}
+  ];
+  const DEF_CAST = () => [
+    {id:'xielinkui',name:'谢临夔',avatar:'',rel:'谢式娱乐太子爷·顶流演员兼唱跳歌手',persona:'自然松弛笃定话少、短句、手插裤兜、浅褐眸、白茶烟草香、禁戴眼镜；切入演戏音乐偏执严苛，绝非摆烂废人；尚不知一口小火山是明湛表妹。',stkGroups:[],chatPref:{shortBubble:true,voiceFreq:'off',voiceWhen:'开车或刚睡醒懒得打字时',stkFreq:'off',emojiFreq:'off',voiceId:''},imgLock:{look:'26岁男性，188cm宽肩窄腰，冷白皮，浅褐眼眸，无眼镜，炭黑罗纹背心搭做旧丹宁衬衫',style:'film',refs:['','',''],locked:false}},
+    {id:'hezheng',name:'贺征',avatar:'',rel:'贺氏酒店文旅公子·攒局东道主',persona:'八面玲珑，两边交好。'},
+    {id:'peishu',name:'裴殊',avatar:'',rel:'裴氏汽车重工公子·GT赛车手',persona:'沉稳克制，跑赛道的狠人。'},
+    {id:'jidu',name:'季渡',avatar:'',rel:'季氏传媒电竞公子·乐子人',persona:'嘴欠爱拱火，吃瓜搬运工。'},
+    {id:'qinshuyao',name:'秦舒窈',avatar:'',rel:'秦氏当代艺术画廊主理人',persona:'毒舌通透，玩得野。'},
+    {id:'shenyuzhou',name:'沈屿洲',avatar:'',rel:'沈氏红圈律所青年合伙人',persona:'冷峻毒舌，法务智囊，不戴眼镜。'},
+    {id:'kangyuhuai',name:'康聿怀',avatar:'',rel:'康氏私立医院外科主治医师',persona:'温润有洁癖，不戴眼镜。'}
+  ];
+  const DEF_GROUPS = () => [
+    {id:'grp_family',name:'零花钱紧急救援全家桶',pin:true,god:false,members:['shuhenian','shunannan','shuchuchu','mingzhenting','jiangweiguo','mingrong','mingsong','mingzhan','self']},
+    {id:'grp_cz',name:'澄湛内部群',pin:true,god:false,members:['mingzhan','songye','yuanyuan','self']},
+    {id:'grp_sy',name:'顺义驻京办',pin:false,god:true,members:['xielinkui','mingzhan','hezheng','peishu','jidu','qinshuyao','shenyuzhou','kangyuhuai']}
+  ];
+  const DEF_CHATS = () => ({
+    mingzhan:[
+      {id:'mz1',sender:'self',type:'text',text:'我来你公寓了，晚上给我带小龙虾回来！不许回来太晚！',date:'2026-08-19',tm:'8月19日 20:03',read:true},
+      {id:'mz2',sender:'other',sid:'mingzhan',type:'text',text:'小龙虾自己点外卖 门禁密码没换 别碰我书房的东西',date:'2026-08-19',tm:'20:06',read:true},
+      {id:'mz3',sender:'other',sid:'mingzhan',type:'text',text:'周日城北炽野音乐节后台通证让宋野找程牧拿了，让圆圆给你送老宅去。',date:'2026-08-20',tm:'8月20日 22:38',read:true}
+    ],
+    grp_family:[
+      {id:'gf1',sender:'self',type:'text',text:'快来看看！！明湛一个月就给我两万！！两万块够买根什么镜头',date:'2026-08-19',tm:'8月19日 20:12',read:true},
+      {id:'gf2',sender:'other',sid:'shuchuchu',type:'text',text:'两万？！姐，你快管管你家老三！',date:'2026-08-19',tm:'20:12',read:true},
+      {id:'gf3',sender:'other',sid:'shunannan',type:'text',text:'我的副卡一直在你那儿，随便刷。回头我找他算账。',date:'2026-08-19',tm:'20:13',read:true},
+      {id:'gf4',sender:'other',sid:'jiangweiguo',type:'rp',amount:2000,note:'先拿去买糖吃',rpMode:'single',opened:true,date:'2026-08-19',tm:'20:13',read:true}
+    ],
+    grp_cz:[
+      {id:'gc1',sender:'other',sid:'songye',type:'text',text:'全区后台工作证和两枚VIP高台手环搞定了，明天圆圆取了送老宅。',date:'2026-08-21',tm:'8月21日 11:05',read:true},
+      {id:'gc2',sender:'other',sid:'yuanyuan',type:'text',text:'电池卡全满了，花露水也带了两瓶，我就在B区分岔口等你！',date:'2026-08-23',tm:'8月23日 18:45',read:true}
+    ],
+    grp_sy:[
+      {id:'gs1',sender:'other',sid:'jidu',type:'text',text:'临夔今晚炽野压轴真不垫音？听说《冷灰》桥段砍了合成器。',date:'2026-08-23',tm:'8月23日 18:52',read:true},
+      {id:'gs2',sender:'other',sid:'xielinkui',type:'text',text:'嗯。',date:'2026-08-23',tm:'18:55',read:true}
+    ]
+  });
+
   const FREQ_LBL={off:'关闭',rare:'偶尔',natural:'自然',high:'高频'};
   const DEF_CHAT_CFG={voiceEnabled:false,shortBubble:true,voiceFreq:'off',voiceWhen:'开车、刚睡醒、双手忙或懒得打字时发；平时打字',stkFreq:'rare',emojiFreq:'natural'};
   const getCCfg=()=>Object.assign({},DEF_CHAT_CFG,S.chatCfg||{});
@@ -190,36 +241,61 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
       clock: ext.clock || {date:'2026-08-23',time:'19:02',auto:true},
       env: ext.env || [],
       scene: ext.scene || '',
-      profile: Object.assign({name:'姜初灿',wxid:'volcano_jcc',avatar:'',chatBg:'',cover:'',persona:''}, ext.profile || {}),
-      wallet: ext.wallet || {balance:3000.00,ledger:[]},
+      profile: Object.assign({name:'姜初灿',wxid:'volcano_jcc',avatar:'',chatBg:'',cover:'',persona:'舒/明/姜三家唯一女孩，爱尔兰归国，追星账号「一口小火山」'}, ext.profile || {}),
+      wallet: ext.wallet || {balance:3000.00,ledger:[{id:'l1',title:'亲密付支出-镜头配件（额度20000）',time:'2026-08-01 10:20',amount:17000,type:'minus'}]},
       goods: DEFAULT_GOODS.slice(), cart:[], bag:[], favs:[],
       stkGroups: [{id:'sg_def',name:'日常萌梗',items:[{id:'st1',label:'暗中观察',url:''},{id:'st2',label:'略略略',url:''},{id:'st3',label:'给我打钱',url:''},{id:'st4',label:'吃瓜',url:''}]}],
       pyqCfg: {onlyMutual:true,genCount:5},
       chatCfg: Object.assign({}, DEF_CHAT_CFG),
       sharePref: {fmt:'summary',withTime:true},
-      contacts: ext.contacts || [],
-      cast: ext.cast || [],
-      groups: ext.groups || [],
+      contacts: (Array.isArray(ext.contacts) && ext.contacts.length) ? ext.contacts : DEF_CONTACTS(),
+      cast: (Array.isArray(ext.cast) && ext.cast.length) ? ext.cast : DEF_CAST(),
+      groups: (Array.isArray(ext.groups) && ext.groups.length) ? ext.groups : DEF_GROUPS(),
       pins: ext.pins || {mingzhan:true},
-      chats: ext.chats || {},
-      moments: ext.moments || []
+      chats: DEF_CHATS(),
+      moments: Array.isArray(ext.moments) ? ext.moments : []
     };
   }
   let S = (function(){
     const r = rd(SKEY);
-    if (r) { try { const p = JSON.parse(r); if (p && p.contacts && p.groups && p.chats) { p.chatCfg = Object.assign({}, DEF_CHAT_CFG, p.chatCfg || {}); return p; } } catch(e){} }
+    if (r) { try { const p = JSON.parse(r); if (p && typeof p === 'object') return p; } catch(e){} }
     const d = mkBase(); wr(SKEY, JSON.stringify(d)); return d;
   })();
-  if (ext && ext.saveName && ext.merge !== false) {
-    S.saveName = ext.saveName;
-    if (ext.clock) S.clock = Object.assign(S.clock, ext.clock);
+
+  /* 自愈：如果旧缓存里 contacts/groups/cast 是空的，立刻补回默认数据 */
+  if (!Array.isArray(S.contacts) || !S.contacts.length) S.contacts = DEF_CONTACTS();
+  if (!Array.isArray(S.cast) || !S.cast.length) S.cast = DEF_CAST();
+  if (!Array.isArray(S.groups) || !S.groups.length) S.groups = DEF_GROUPS();
+  if (!S.chats || typeof S.chats !== 'object') S.chats = DEF_CHATS();
+  if (!Array.isArray(S.moments)) S.moments = [];
+  if (!Array.isArray(S.goods) || !S.goods.length) S.goods = DEFAULT_GOODS.slice();
+  if (!Array.isArray(S.stkGroups) || !S.stkGroups.length) S.stkGroups = [{id:'sg_def',name:'日常萌梗',items:[{id:'st1',label:'暗中观察',url:''}]}];
+  if (!S.pins) S.pins = {mingzhan:true};
+  if (!S.profile) S.profile = {name:'姜初灿',wxid:'volcano_jcc',avatar:'',chatBg:'',cover:''};
+  if (!S.wallet) S.wallet = {balance:3000.00,ledger:[]};
+  if (!S.pyqCfg) S.pyqCfg = {onlyMutual:true,genCount:5};
+  if (!S.sharePref) S.sharePref = {fmt:'summary',withTime:true};
+  S.chatCfg = Object.assign({}, DEF_CHAT_CFG, S.chatCfg || {});
+
+  /* 增量合并 AI 传进来的 WX_DATA（不丢旧消息/旧收藏） */
+  if (ext && typeof ext === 'object') {
+    if (ext.saveName) S.saveName = ext.saveName;
+    if (ext.clock) S.clock = Object.assign(S.clock || {}, ext.clock);
     if (ext.scene) S.scene = ext.scene;
     if (Array.isArray(ext.env)) S.env = ext.env;
+    if (Array.isArray(ext.contacts)) ext.contacts.forEach(c => { if (c && c.id && !S.contacts.find(x => x.id === c.id)) S.contacts.push(c); });
+    if (Array.isArray(ext.cast)) ext.cast.forEach(c => { if (c && c.id && !S.cast.find(x => x.id === c.id)) S.cast.push(c); });
+    if (Array.isArray(ext.groups)) ext.groups.forEach(g => { if (g && g.id && !S.groups.find(x => x.id === g.id)) S.groups.push(g); });
     if (ext.chats && typeof ext.chats === 'object') {
       Object.keys(ext.chats).forEach(cid => {
         if (!S.chats[cid]) S.chats[cid] = [];
         const seen = new Set(S.chats[cid].map(m => m.id));
         (ext.chats[cid] || []).forEach(m => { if (m && m.id && !seen.has(m.id)) S.chats[cid].push(m); });
+        // 如果 AI 传了一个新的聊天 key 但不在 contacts/groups 里，也确保不会空白消失（自动归为临时联系人）
+        if (!S.contacts.find(x => x.id === cid) && !S.groups.find(x => x.id === cid) && cid !== 'xielinkui') {
+          const castP = S.cast.find(x => x.id === cid);
+          S.contacts.push({id:cid,name:castP?castP.name:cid,remark:castP?castP.name:cid,wxid:'wx_'+cid,avatar:'',rel:castP?castP.rel:'聊天对象',persona:castP?castP.persona:'',stkGroups:[],imgLock:{look:'',style:'global',refs:['','',''],locked:false}});
+        }
       });
     }
     if (Array.isArray(ext.moments)) {
@@ -228,6 +304,7 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
     }
     wr(SKEY, JSON.stringify(S));
   }
+
   const DEF_API={txt:{url:'',key:'',model:''},img:{mode:'openai',openai:{url:'',key:'',model:'dall-e-3'},nai:{url:'',key:'',model:'nai-diffusion-3'},prompt:'candid 35mm film photo, natural lighting, no glasses',sceneChat:true,scenePyq:true},tts:{url:'https://api.minimaxi.com/v1/t2a_v2',groupId:'',key:'',model:'speech-02-hd',voiceId:'male-qn-qingse'}};
   let API=(function(){const r=rd(AKEY);if(r){try{const p=JSON.parse(r);return{txt:Object.assign({},DEF_API.txt,p.txt),img:Object.assign({},DEF_API.img,p.img),tts:Object.assign({},DEF_API.tts,p.tts)}}catch(e){}}return JSON.parse(JSON.stringify(DEF_API))})();
   const sv=()=>wr(SKEY,JSON.stringify(S)),svApi=()=>wr(AKEY,JSON.stringify(API));
@@ -248,8 +325,8 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
   const isFr=id=>id==='self'||S.contacts.some(c=>c.id===id);
   const avEl=(p,cls)=>`<div class="av ${cls||''}">${p&&p.avatar?`<img src="${p.avatar}">`:avSvg(p?p.name:'?')}</div>`;
   const grpAv=g=>{const ms=g.members.slice(0,9);return `<div class="g-av ${ms.length<=4?'g2':'g3'}">${ms.map(id=>{const p=getP(id);return `<div>${p.avatar?`<img src="${p.avatar}">`:avSvg(p.name)}</div>`}).join('')}</div>`};
-  const getClk=()=>{const [y,mo,da]=S.clock.date.split('-').map(Number),[h,m]=S.clock.time.split(':').map(Number);return new Date(y,mo-1,da,h,m,0)};
-  const dLabel=d=>{if(!d)return '未知';const [,mo,da]=d.split('-');return da?`${Number(mo)}月${Number(da)}日`:d};
+  const getClk=()=>{const [y,mo,da]=(S.clock.date||'2026-08-23').split('-').map(Number),[h,m]=(S.clock.time||'19:02').split(':').map(Number);return new Date(y,mo-1,da,h,m,0)};
+  const dLabel=d=>{if(!d)return '未知';const [,mo,da]=String(d).split('-');return da?`${Number(mo)}月${Number(da)}日`:d};
   const mkStamp=cid=>{const dt=getClk(),d=`${dt.getFullYear()}-${p2(dt.getMonth()+1)}-${p2(dt.getDate())}`,hm=`${p2(dt.getHours())}:${p2(dt.getMinutes())}`,a=S.chats[cid]||[],l=a[a.length-1];return{date:d,tm:(!l||l.date!==d)?`${dt.getMonth()+1}月${dt.getDate()}日 ${hm}`:hm}};
   setInterval(()=>{if(S.clock&&S.clock.auto){const d=getClk();d.setMinutes(d.getMinutes()+1);S.clock.date=`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;S.clock.time=`${p2(d.getHours())}:${p2(d.getMinutes())}`;sv();updHead()}},60000);
 
@@ -261,11 +338,10 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
     if(m.type==='live')return pre+'[随拍] '+(m.desc||'');if(m.type==='rp')return pre+'[红包] '+(m.note||'恭喜发财');
     if(m.type==='tf')return pre+'[转账] '+fm(m.amount);if(m.type==='pay')return pre+'[代付] '+(m.itemName||'好物');
     if(m.type==='loc')return pre+'[位置] '+(m.locName||'');if(m.type==='music')return pre+'[音乐] '+(m.title||'');
-    if(m.type==='dice')return pre+`[骰子 ${m.val}点]`;return pre+(m.text||'');
+    if(m.type==='dice')return pre+`[骰子 ${m.val}点]`;return pre+(m.text||m.x||'');
   }
   function ep(u){u=(u||'').trim().replace(/\/+$/,'');if(!u)return'';if(!u.endsWith('/chat/completions'))u+=(u.endsWith('/v1')||u.endsWith('/v1beta/openai'))?'/chat/completions':'/v1/chat/completions';return u}
 
-  /* MiniMax 真声合成（支持 url 与 hex 返回） */
   async function playTTS(text,voiceId,onStart,onEnd){
     const t=API.tts||{};
     if(!t.key||!t.groupId){toast('未填 MiniMax Key/GroupId（长按气泡可点「转文字」）',2300);return false}
@@ -286,7 +362,6 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
     }catch(e){if(onEnd)onEnd();toast('语音合成失败：'+e.message,2800);return false}
   }
 
-  /* 静态图标与 Tab 初始化 */
   $('btn-top-plus').innerHTML=IC.plusC;$('ic-s1').innerHTML=IC.srch;$('ic-s2').innerHTML=IC.srch;$('ic-s3').innerHTML=IC.srch;
   $('ic-addu').innerHTML=IC.addU;$('ic-pyq').innerHTML=IC.pyq;$('ic-shop').innerHTML=IC.shop;$('ic-god').innerHTML=IC.god;
   $('ic-wal').innerHTML=IC.wal;$('ic-bag').innerHTML=IC.bag;$('ic-fav').innerHTML=IC.fav;$('ic-stk').innerHTML=IC.smile;
@@ -304,7 +379,7 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
   });
 
   function updHead(){
-    const [,mo,da]=S.clock.date.split('-');$('st-clk').textContent=`${Number(mo)}月${Number(da)}日 ${S.clock.time}`;
+    const [,mo,da]=(S.clock.date||'2026-08-23').split('-');$('st-clk').textContent=`${Number(mo)}月${Number(da)}日 ${S.clock.time}`;
     let un=0;Object.keys(S.chats).forEach(k=>(S.chats[k]||[]).forEach(m=>{if(!m.read&&m.sender==='other'&&!m.recalled)un++}));
     const b=$('tb-bdg');b.style.display=un?'flex':'none';b.textContent=un>99?'99+':un;
     if(document.querySelector('.titem.on')?.dataset.tab==='chats')$('main-t').textContent=un?`微信(${un})`:'微信';
@@ -326,8 +401,9 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
       hitsBox.style.display='block';hitsBox.innerHTML=hits.length?`<div class="sec">匹配聊天记录 / 日期 (${hits.length})</div>`+hits.slice(0,20).map(h=>`<div class="hit" data-jc="${h.ch.id}" data-jm="${h.m.id}"><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:500">${E(h.ch.name)}</div><div style="font-size:12px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${E(prevOf(h.m,h.ch.id))}</div></div><div style="font-size:11px;color:#999">${E(dLabel(h.m.date))}</div></div>`).join(''):`<div style="padding:10px 14px;background:#fff;font-size:13px;color:#999">无匹配记录</div>`;
       hitsBox.querySelectorAll('[data-jc]').forEach(el=>el.onclick=()=>{hitsBox.style.display='none';$('q-chat').value='';openChat(el.dataset.jc,el.dataset.jm)});
     }else hitsBox.style.display='none';
-    const rows=[];S.groups.forEach(g=>{const ms=S.chats[g.id]||[],l=ms[ms.length-1];rows.push({id:g.id,name:g.name,g,l,pin:!!g.pin,un:ms.filter(m=>!m.read&&m.sender==='other'&&!m.recalled).length,ts:l?l.date+l.tm:''})});
-    S.contacts.forEach(c=>{const ms=S.chats[c.id]||[],l=ms[ms.length-1];if(l||S.pins[c.id])rows.push({id:c.id,name:c.remark||c.name,c,l,pin:!!S.pins[c.id],un:ms.filter(m=>!m.read&&m.sender==='other'&&!m.recalled).length,ts:l?l.date+l.tm:''})});
+    const rows=[];
+    S.groups.forEach(g=>{const ms=S.chats[g.id]||[],l=ms[ms.length-1];rows.push({id:g.id,name:g.name,g,l,pin:!!g.pin,un:ms.filter(m=>!m.read&&m.sender==='other'&&!m.recalled).length,ts:l?String(l.date||'')+String(l.tm||''):''})});
+    S.contacts.forEach(c=>{const ms=S.chats[c.id]||[],l=ms[ms.length-1];if(l||S.pins[c.id])rows.push({id:c.id,name:c.remark||c.name,c,l,pin:!!S.pins[c.id],un:ms.filter(m=>!m.read&&m.sender==='other'&&!m.recalled).length,ts:l?String(l.date||'')+String(l.tm||''):''})});
     rows.sort((a,b)=>a.pin!==b.pin?(a.pin?-1:1):b.ts.localeCompare(a.ts));
     $('chat-list').innerHTML=rows.map(r=>`<div class="citem ${r.pin?'pin':''}" data-cid="${r.id}"><div class="av-w">${r.g?grpAv(r.g):avEl(r.c)}${r.un?`<div class="bdg">${r.un>99?'99+':r.un}</div>`:''}</div><div class="cbody"><div class="ctop"><div class="cname">${E(r.name)}${r.g&&r.g.god?'<span class="gtag">上帝视角</span>':''}</div><div class="ctime">${E(r.l?r.l.tm:'')}</div></div><div class="cprev">${E(r.l?prevOf(r.l,r.id):'暂无消息')}</div></div></div>`).join('');
     document.querySelectorAll('.citem[data-cid]').forEach(el=>el.onclick=()=>openChat(el.dataset.cid));
@@ -381,7 +457,7 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
       let cls='bub',inH='',extra='';
       if(m.type==='image'){cls+=' img';inH=`<img src="${m.src}" alt="图片">`}
       else if(m.type==='sticker'){cls+=' stk';inH=m.url?`<img src="${m.url}" alt="${E(m.label)}">`:`<div style="padding:10px 14px;background:#fff;border-radius:10px;border:.5px solid #E2E2E2;font-size:13px;color:#555">[表情] ${E(m.label)}</div>`}
-      else if(m.type==='voice'){const w=Math.min(165,58+(m.duration||4)*5);inH=`<div class="voice-in" style="width:${w}px"><div class="vwave" style="${self?'transform:rotate(180deg)':''}"><svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5" fill="#191919"/><path class="va2" d="M9.5 8.5a5 5 0 0 1 0 7"/><path class="va3" d="M13.5 5.5a9 9 0 0 1 0 13"/></svg></div><span style="font-size:14px">${m.duration||4}"</span></div>`;if(m.transcribed)extra=`<div class="vtrans">${E(m.text||'')}</div>`}
+      else if(m.type==='voice'){const w=Math.min(165,58+(m.duration||4)*5);inH=`<div class="voice-in" style="width:${w}px"><div class="vwave" style="${self?'transform:rotate(180deg)':''}"><svg viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5" fill="#191919"/><path class="va2" d="M9.5 8.5a5 5 0 0 1 0 7"/><path class="va3" d="M13.5 5.5a9 9 0 0 1 0 13"/></svg></div><span style="font-size:14px">${m.duration||4}"</span></div>`;if(m.transcribed)extra=`<div class="vtrans">${E(m.text||m.x||'')}</div>`}
       else if(m.type==='live'){cls+=' live';inH=`<div class="live-ph">${m.src?`<img src="${m.src}">`:`<span>${E(m.desc||'LIVE随拍画面')}</span>`}<span class="live-tag">LIVE随拍</span></div><div class="live-ft"><div class="live-desc">${E(m.desc||'')}</div><div class="live-acts"><button data-la="wash" data-id="${m.id}">AI冲洗</button><button data-la="redo" data-id="${m.id}">重画</button><button data-la="swap" data-id="${m.id}">换真图</button>${m.origSrc?`<button data-la="undo" data-id="${m.id}">撤回原图</button>`:''}</div></div>`}
       else if(m.type==='rp'){cls+=' rp'+(m.opened?' done':'');inH=`<div class="tf-t"><div class="tf-ic">${IC.rp.replace('#E85D4A','#fff')}</div><div style="min-width:0"><div class="tf-amt">${E(m.note||'恭喜发财，大吉大利')}</div><div class="tf-nt">${m.opened?'已领取':'查看红包'}</div></div></div><div class="tf-f"><span>微信红包${m.rpMode==='luck'?'·拼手气':''}</span><span>${fm(m.amount)}</span></div>`}
       else if(m.type==='tf'){const dn=m.status==='accepted'||m.status==='refunded';cls+=' tf'+(dn?' done':'');inH=`<div class="tf-t"><div class="tf-ic">${IC.tf.replace('#333','#fff')}</div><div style="min-width:0"><div class="tf-amt">${fm(m.amount)}</div><div class="tf-nt">${E(m.status==='accepted'?'已收款':m.status==='refunded'?'已退还':m.note||'微信转账')}</div></div></div><div class="tf-f"><span>微信转账</span></div>`}
@@ -389,7 +465,7 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
       else if(m.type==='loc'){cls+=' loc';inH=`<div class="loc-map">${IC.loc.replace('#333','#07C160')}</div><div class="loc-info"><div style="font-size:13.5px;font-weight:500;color:#222">${E(m.locName)}</div><div style="font-size:11.5px;color:#999;margin-top:2px">${E(m.locAddr||'点击打开高德地图')}</div></div>`}
       else if(m.type==='music'){cls+=' music';inH=`<div class="mcard"><div class="vinyl ${m.playing?'spin':''}"></div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:600;color:#222">${E(m.title)}</div><div style="font-size:11.5px;color:#888;margin-top:2px">${E(m.artist)}</div></div></div><div class="mfoot"><span>网易云音乐</span><a href="https://music.163.com/#/search/m/?s=${encodeURIComponent(m.title)}" target="_blank" style="color:var(--lk);text-decoration:none">真跳转打开</a></div>`}
       else if(m.type==='dice'){cls+=' dice';inH=diceSvg(m.val||1)}
-      else inH=E(m.text);
+      else inH=E(m.text||m.x||'');
       const chk=multiMode?`<div class="mchk ${multiSel.has(m.id)?'on':''}" data-mc="${m.id}">${multiSel.has(m.id)?IC.chk:''}</div>`:'';
       const sn=g&&!self?`<div class="msender">${E(p.name)}</div>`:'';
       const qr=m.quote?`<div class="qref">${E(m.quote.a)}：${E(m.quote.t)}</div>`:'';
@@ -415,7 +491,7 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
     else if(m.type==='voice'){
       const p=getP(m.sender==='self'?'self':(m.sid||curChat)),vid=(p.chatPref&&p.chatPref.voiceId)||'';
       el.classList.add('playing');
-      playTTS(m.text,vid,null,()=>el.classList.remove('playing')).then(ok=>{if(!ok)setTimeout(()=>el.classList.remove('playing'),Math.min(3200,(m.duration||4)*550))});
+      playTTS(m.text||m.x,vid,null,()=>el.classList.remove('playing')).then(ok=>{if(!ok)setTimeout(()=>el.classList.remove('playing'),Math.min(3200,(m.duration||4)*550))});
     }
     else if(m.type==='music'){m.playing=!m.playing;sv();rMsgs()}
     else if(m.type==='loc'){window.open(`https://uri.amap.com/search?keyword=${encodeURIComponent(m.locName)}`,'_blank')}
@@ -698,12 +774,12 @@ html,body{width:100%;height:100%;background:#111;display:flex;justify-content:ce
     const cc=getCCfg();
     $('pyqcfg-body').innerHTML=`<div class="card"><b style="font-size:14px">全局语音与聊天习惯（可进单人资料页单独改）</b>
       <div class="cell ni" style="padding:8px 0"><div class="cl"><span style="font-size:14px">启用语音功能（总开关）</span></div><div class="sw ${cc.voiceEnabled?'on':''}" id="pc-ve"></div></div>
-      <div style="font-size:12px;color:#888;margin:2px 0 6px">关闭时隐藏语音按钮、界面最干净；开启后不填 MiniMax Key 也能玩免费模拟语音条＋长按转文字。</div>
+      <div style="font-size:12px;color:#888;margin:2px 0 6px">关闭时隐藏语音按钮；开启后不填 MiniMax Key 也能玩免费模拟语音条＋长按转文字。</div>
       <div class="cell ni" style="padding:6px 0"><div class="cl"><span style="font-size:14px">仅显示共同好友的赞与评论</span></div><div class="sw ${S.pyqCfg.onlyMutual?'on':''}" id="pc-m"></div></div>
     </div>
     <div class="card"><div class="fld"><label>剧情日期</label><input type="date" id="pc-d" value="${S.clock.date}"></div><div class="fld"><label>剧情时间</label><input type="time" id="pc-t" value="${S.clock.time}"></div><div class="fld"><label>朋友圈每次刷新条数</label><select id="pc-gn">${[3,5,7].map(n=>`<option value="${n}" ${S.pyqCfg.genCount===n?'selected':''}>${n} 条</option>`).join('')}</select></div><button class="btn" id="pc-sv">保存</button></div>`;
     $('sp-pyqcfg').classList.add('on');
-    $('pc-ve').onclick=function(){S.chatCfg.voiceEnabled=!S.chatCfg.voiceEnabled;this.classList.toggle('on',S.chatCfg.voiceEnabled);sv();updHead();toast(S.chatCfg.voiceEnabled?'已开启语音功能（可进聊天栏左下角切换）':'已关闭并隐藏语音按钮')};
+    $('pc-ve').onclick=function(){S.chatCfg.voiceEnabled=!S.chatCfg.voiceEnabled;this.classList.toggle('on',S.chatCfg.voiceEnabled);sv();updHead();toast(S.chatCfg.voiceEnabled?'已开启语音功能（进聊天栏左下角切换）':'已关闭并隐藏语音按钮')};
     $('pc-m').onclick=function(){S.pyqCfg.onlyMutual=!S.pyqCfg.onlyMutual;this.classList.toggle('on',S.pyqCfg.onlyMutual);sv();updHead()};
     $('pc-sv').onclick=()=>{S.clock.date=$('pc-d').value;S.clock.time=$('pc-t').value;S.pyqCfg.genCount=+$('pc-gn').value||5;sv();updHead();toast('已保存');$('sp-pyqcfg').classList.remove('on')};
   }
